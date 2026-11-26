@@ -1,7 +1,7 @@
 import pytest
 
 from matharena.grader import extract_and_grade
-from matharena.parser import check_answers, extract_answer, parse_answer
+from matharena.parser import WarningType, check_answers, extract_answer, parse_answer
 
 
 def assert_equivalent(model_answer, gold_answer, *, list_answer=False):
@@ -113,6 +113,29 @@ def test_tagged_box_tokens_are_treated_as_boxed_answers():
         parse=False,
     )
     assert answer == "D"
+
+
+@pytest.mark.parametrize("boxed_answer", ["x = y = 5", r"a = b = \frac{1}{2}"])
+@pytest.mark.parametrize("parse", [True, False])
+def test_multiple_equals_warning_survives_parsing(boxed_answer, parse):
+    _, warning = extract_answer(r"\boxed{" + boxed_answer + "}", parse=parse)
+    assert warning == WarningType.MAJOR
+
+
+@pytest.mark.parametrize("parse", [True, False])
+def test_multiple_boxes_warning_survives_list_parsing(parse):
+    _, warning = extract_answer(r"\boxed{2}, \boxed{3}", list_answer=True, parse=parse)
+    assert warning == WarningType.POSSIBLE
+
+
+def test_multiple_equals_warning_is_reported_by_grader():
+    _, _, warning = extract_and_grade(
+        [{"role": "assistant", "content": r"\boxed{a = b = \frac{1}{2}}"}],
+        100,
+        r"\frac{1}{2}",
+        {"final_answer": True, "strict_parsing": False},
+    )
+    assert warning == WarningType.MAJOR.value
 
 
 @pytest.mark.parametrize("left", [0, 0.0])
