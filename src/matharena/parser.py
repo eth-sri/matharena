@@ -29,6 +29,34 @@ SYMPY_LOCALS = {
     "I": sympy.I,
 }
 
+# Names an answer may use as functions or constants when it is read with sympify. Any other name
+# of three or more letters is read as a plain symbol, so an answer cannot reach Python builtins or
+# the rest of the sympy namespace through it.
+SYMPIFY_NAMES = set(SYMPY_LOCALS) | set("""
+    sqrt cbrt root exp log ln Abs abs sign re im arg conjugate
+    sin cos tan cot sec csc asin acos atan acot asec acsc atan2
+    sinh cosh tanh coth sech csch asinh acosh atanh acoth
+    floor frac factorial factorial2 gamma beta gcd lcm Mod div
+    Min Max min max Rational Integer Float oo zoo nan Not
+    """.split())
+
+
+def safe_sympify(expr_str: str):
+    """Reads an answer string with sympify without letting it run as Python code.
+
+    sympify evaluates its input as Python, so the string must not reach attributes, string
+    literals or builtins. Names outside SYMPIFY_NAMES that are longer than two letters are read
+    as plain symbols. A string with non-ASCII text, quotes, dunders or attribute access raises
+    ValueError, so it falls back to the LaTeX parser like any answer sympify cannot read.
+    """
+    if not expr_str.isascii() or "__" in expr_str or re.search(r"[\'\"`]|\.\s*[A-Za-z_]", expr_str):
+        raise ValueError(f"Refusing to sympify {expr_str!r}")
+    local_dict = dict(SYMPY_LOCALS)
+    for name in set(re.findall(r"[A-Za-z_][A-Za-z_0-9]*", expr_str)):
+        if len(name) > 2 and name not in SYMPIFY_NAMES:
+            local_dict[name] = sympy.Symbol(name)
+    return sympy.sympify(expr_str, locals=local_dict)
+
 
 @total_ordering
 class WarningType(Enum):
@@ -965,7 +993,7 @@ class ParsePrimitive(ParseObject):
             if latex_str == "None":
                 string = sympy.core.symbol.Symbol("None")
             else:
-                string = sympy.sympify(latex_str, locals=SYMPY_LOCALS)
+                string = safe_sympify(latex_str)
         except Exception as e:
             try:
                 string_no_eq = string

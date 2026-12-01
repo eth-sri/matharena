@@ -1,3 +1,5 @@
+import builtins
+
 import pytest
 
 from matharena.grader import extract_and_grade
@@ -146,3 +148,25 @@ def test_boxed_zero_is_correct_for_zero_gold():
 def test_boxed_float_overflow_does_not_crash_grading(boxed_answer, expected_correct):
     answer, _ = extract_answer(r"\boxed{" + boxed_answer + "}")
     assert check_answers(answer, parse_answer("5")[0]) is expected_correct
+
+
+@pytest.mark.parametrize(
+    "payload",
+    [
+        "1 + 0*eval('matharena_probe()')",
+        "1 + 0*__import__('builtins').matharena_probe()",
+        # No quotes or underscores: the code is spelled out with chr() and run with exec().
+        "1 + 0*len(str(exec(" + "+".join(f"chr({ord(c)})" for c in "matharena_probe()") + ")))",
+    ],
+)
+def test_boxed_answer_is_not_run_as_python(monkeypatch, payload):
+    calls = []
+    monkeypatch.setattr(builtins, "matharena_probe", lambda: calls.append(1) or 0, raising=False)
+    extract_answer(r"\boxed{" + payload + "}")
+    assert calls == []
+
+
+def test_plain_symbols_still_parse():
+    assert check_answers(parse_answer("binomial(5, 2)")[0], parse_answer("10")[0])
+    assert check_answers(parse_answer(r"\frac{1}{2}")[0], parse_answer("0.5")[0])
+    assert check_answers(parse_answer("max(2, 3)")[0], parse_answer("3")[0])
