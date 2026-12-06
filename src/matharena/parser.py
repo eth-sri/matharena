@@ -335,10 +335,10 @@ def extract_boxed_answer_parse(
         except:  # noqa: E722
             # logger.info(f"Could not parse answer {answer} as integer")
             if parse:
-                parsed_answer, warning = parse_answer(
+                parsed_answer, parse_warning = parse_answer(
                     answer, list_answer=list_answer, typed_delimiters=typed_delimiters
                 )
-                return parsed_answer, warning
+                return parsed_answer, max(warning, parse_warning)
             return answer, warning
     return None, WarningType.MAJOR
 
