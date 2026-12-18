@@ -898,9 +898,10 @@ class ParsePrimitive(ParseObject):
         latex_str = re.sub(r"\\lceil\s*(.*?)\s*\\rceil", r"ceiling(\1)", latex_str)
         latex_str = re.sub(r"\\*(?:dfrac|tfrac|frac)\{([^{}]*)\}\{([^{}]*)\}", r"(\1)/(\2)", latex_str)
         latex_str = re.sub(r"\\*binom\{([^{}]*)\}\{([^{}]*)\}", r"binomial(\1, \2)", latex_str)
-        latex_str = re.sub(r"\\*sqrt\[(.*?)\]\{(.*?)\}", r"(\2)**(1/(\1))", latex_str)
-        latex_str = re.sub(r"\\*sqrt\((\d+)\)\{([^{}]*)\}", r"(\2)**(1/(\1))", latex_str)
-        latex_str = re.sub(r"\\*sqrt\{(.*?)\}", r"(\1)**(1/2)", latex_str)
+        # The whole radical is the base of any exponent that follows it.
+        latex_str = re.sub(r"\\*sqrt\[(.*?)\]\{(.*?)\}", r"((\2)**(1/(\1)))", latex_str)
+        latex_str = re.sub(r"\\*sqrt\((\d+)\)\{([^{}]*)\}", r"((\2)**(1/(\1)))", latex_str)
+        latex_str = re.sub(r"\\*sqrt\{(.*?)\}", r"((\1)**(1/2))", latex_str)
         latex_str = latex_str.replace("^", "**")
         latex_str = latex_str.replace("\\cdot", "*").replace("\\times", "*")
         latex_str = latex_str.replace("\\pi", " pi ").replace("\\e", " E ").replace("\\i", " I ")

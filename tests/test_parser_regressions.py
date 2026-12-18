@@ -140,6 +140,30 @@ def test_boxed_zero_is_correct_for_zero_gold():
 
 
 @pytest.mark.parametrize(
+    ("boxed_answer", "gold", "expected_correct"),
+    [
+        (r"\sqrt{16}^2", "16", True),
+        (r"\sqrt{16}^2", "2", False),
+        (r"\sqrt{16}^{2}", "16", True),
+        (r"\sqrt[3]{8}^{2}", "4", True),
+        (r"\sqrt{2+\sqrt{4}^2}^2", "6", True),
+        (r"\sqrt{16^2}", "16", True),
+        (r"\sqrt{16}", "4", True),
+        (r"(\sqrt{16})^2", "16", True),
+        ("16", r"\sqrt{16}^{2}", True),
+    ],
+)
+def test_radical_is_the_base_of_an_external_exponent(boxed_answer, gold, expected_correct):
+    _, is_correct, _ = extract_and_grade(
+        [{"role": "assistant", "content": r"\boxed{" + boxed_answer + "}"}],
+        25,
+        gold,
+        {"final_answer": True, "strict_parsing": False},
+    )
+    assert is_correct is expected_correct
+
+
+@pytest.mark.parametrize(
     ("boxed_answer", "expected_correct"),
     [("inf", False), ("-inf", False), ("1e999", False), ("-1e999", False), ("5", True)],
 )
