@@ -88,6 +88,10 @@ uv run python scripts/run.py --comp arxiv/september --models openai/gpt-61-sol -
 
 September’s ArXivMath and BrokenArXiv harness configurations allow 12 hours and $100 per attempt, followed by a five-minute final-answer grace period at the dollar limit. ArXivLean September sets a $100 per-attempt limit and no overall time limit. Costs are estimates from token usage and the model config’s prices; an in-flight request and the configured grace period can exceed the nominal dollar limit.
 
+### ArXivMath April cohort note
+
+The April ArXivMath cohort changed: April #13 (arXiv 2604.09894) was removed and the 28 later problems were renumbered. Historical snapshot: tasks 5e58127f, outputs e3fd0907. Current: tasks fc2cb715, outputs 92ae00ec. Retained grades agree by arXiv source and attempt index.
+
 ### Current Website Competitions
 The table below maps all non-deprecated competitions currently shown on the website to their competition config. `Requires judging` indicates whether the config requires a separate `scripts/judge/judge.py` pass.
 
